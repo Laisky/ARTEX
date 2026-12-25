@@ -66,7 +66,7 @@ AI 自主渗透测试系统（Go 后端 + Next.js 前端）
 
 ## 安装
 
-> 本 dev 主机统一由 `../VPS/dev-docker-compose.yml` 直接定义和管理服务；真实环境文件在
+> 本 dev 主机统一由 `../VPS/compose/dev.yml` 直接定义和管理服务；真实环境文件在
 > `/opt/configs/env/dev/artex*.env`，配置、密钥和工作数据在 `/opt/configs/artex/dev/`。
 > 本机维护使用 [部署手册](docs/manuals/local-setup.md)，不要运行下方独立部署命令创建第二套实例。
 

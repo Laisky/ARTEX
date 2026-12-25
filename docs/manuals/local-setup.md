@@ -1,6 +1,6 @@
 # ARTEX：dev 主机部署与维护
 
-本机 ARTEX 的唯一管理入口是 `/home/laisky/repo/laisky/VPS/dev-docker-compose.yml`。
+本机 ARTEX 的唯一管理入口是 `/home/laisky/repo/laisky/VPS/compose/dev.yml`。
 所有服务直接定义在该文件中，不使用 include、import 或 extends，也不依赖 ARTEX
 仓库的 Compose 或 `.env`。ARTEX checkout 仅提供构建源码、Dockerfile 和 skills。
 
@@ -59,28 +59,28 @@ ARTEX 的 PostgreSQL 不发布宿主机端口，应用端口只绑定本机 Tail
 
 ```bash
 cd /home/laisky/repo/laisky/VPS
-docker compose -p vps -f dev-docker-compose.yml ps
-docker compose -p vps -f dev-docker-compose.yml logs --tail=100 artex
+docker compose -p vps --project-directory . -f compose/dev.yml ps
+docker compose -p vps --project-directory . -f compose/dev.yml logs --tail=100 artex
 ```
 
 修改 `/opt/configs/env/dev/artex.env` 后重新创建应用容器：
 
 ```bash
-docker compose -p vps -f dev-docker-compose.yml up -d --no-deps --force-recreate artex
+docker compose -p vps --project-directory . -f compose/dev.yml up -d --no-deps --force-recreate artex
 ```
 
 修改应用源码后构建并更新应用：
 
 ```bash
-docker compose -p vps -f dev-docker-compose.yml build artex
-docker compose -p vps -f dev-docker-compose.yml up -d --no-deps artex
+docker compose -p vps --project-directory . -f compose/dev.yml build artex
+docker compose -p vps --project-directory . -f compose/dev.yml up -d --no-deps artex
 ```
 
 停止或恢复 ARTEX：
 
 ```bash
-docker compose -p vps -f dev-docker-compose.yml stop artex postgres
-docker compose -p vps -f dev-docker-compose.yml up -d postgres artex
+docker compose -p vps --project-directory . -f compose/dev.yml stop artex postgres
+docker compose -p vps --project-directory . -f compose/dev.yml up -d postgres artex
 ```
 
 所有服务统一维护时直接使用此 dev Compose；只维护 ARTEX 时显式指定服务，避免重启其它服务。
@@ -109,7 +109,7 @@ curl --noproxy '*' --fail --silent --show-error http://100.75.198.70:8787/api/au
 umask 077
 backup_dir="/opt/configs/artex/dev/backups/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$backup_dir"
-docker compose -p vps -f dev-docker-compose.yml exec -T postgres sh -lc \
+docker compose -p vps --project-directory . -f compose/dev.yml exec -T postgres sh -lc \
   'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$backup_dir/database.dump"
 tar -czf "$backup_dir/files.tgz" -C /opt/configs \
   env/dev/artex.env env/dev/artex-postgres.env \
